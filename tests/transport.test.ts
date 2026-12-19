@@ -32,8 +32,11 @@ for (const protocol of ["openai", "anthropic"])
           key: "sk-sp-test",
         }));
         const anthropic = protocol === "anthropic";
-        const endpoint =
-          api.baseURL + (anthropic ? "/messages" : "/chat/completions");
+        const endpoint = anthropic
+          ? "https://api.lkeap.cloud.tencent.com/coding/anthropic/v1/messages"
+          : "https://api.lkeap.cloud.tencent.com/coding/v3/chat/completions";
+        const path = anthropic ? "/messages" : "/chat/completions";
+        expect(api.baseURL + path).toBe(endpoint);
         let status = 200,
           body = "data: token\n\n".repeat(100),
           calls = 0;
