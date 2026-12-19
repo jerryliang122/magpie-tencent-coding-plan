@@ -29,7 +29,7 @@ export const TencentCodingPlan = async (
   opts: Options = {},
 ) => {
   const anthropic = opts.protocol === "anthropic";
-  const api = base + (anthropic ? "anthropic" : "v3");
+  const api = base + (anthropic ? "anthropic/v1" : "v3");
   const endpoint = api + (anthropic ? "/messages" : "/chat/completions");
   const modelIds = (opts.models ?? []).filter(
     (id) => typeof id === "string" && /^[a-zA-Z0-9][\w./:-]{0,150}$/.test(id),
