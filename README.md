@@ -17,7 +17,7 @@ magpie plugin add "$PWD/magpie-tencent-coding-plan"
 仓库包含此版本后，也可运行 `magpie plugin add github:jerryliang122/magpie-tencent-coding-plan`。运行时无需安装额外依赖。
 
 1. 打开 **腾讯套餐校准**。复制腾讯控制台提供的实际模型 ID，多个用逗号分隔。插件不预置未经确认的模型，截图中的 example-model 仅作示例。
-2. 选择上游协议。默认 OpenAI Chat Completions 使用 `https://api.lkeap.cloud.tencent.com/coding/v3`，Anthropic Messages 使用 `https://api.lkeap.cloud.tencent.com/coding/anthropic`。Magpie 负责客户端协议转换，同一时间使用一种上游协议。
+2. 选择上游协议。默认 OpenAI Chat Completions 使用 `https://api.lkeap.cloud.tencent.com/coding/v3`，Anthropic Messages 使用 `https://api.lkeap.cloud.tencent.com/coding/anthropic`（请求端路径为 `/v1/messages`）。Magpie 负责客户端协议转换，同一时间使用一种上游协议。
 3. 选择 Lite 或 Pro，填写三个窗口的**剩余次数**和北京时间下次周、月重置日期与时间。只有刚开通且未使用时才点「填入满额」。勾选确认后点「校准并保存全部设置」。
 4. 在供应商中登录 Tencent Coding Plan，或运行 `magpie plugin login tencent-coding-plan`。在 Magpie 的密钥输入框填写专属 sk-sp- 密钥。不要将密钥填进模型、校准设置、命令参数或仓库。
 5. 在用量卡片或 `magpie quota` 检查三个窗口。通过 `magpie models` 确认出现 `tencent-coding-plan/模型ID`。把这个成员加入路由组，避免通过另一个内置腾讯供应商绕过计数。
