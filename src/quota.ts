@@ -68,11 +68,11 @@ function advance(s: State, now: number) {
     s.monthly = nextMonth(s.monthly, s.anchor);
   }
 }
+const nextHour = (s: State) => (s.tick + 1) * hour;
+
 export function recovery(s: State) {
   return Math.max(
-    ...[(s.tick + 1) * hour, s.weekly, s.monthly].filter(
-      (_, i) => s.left[i] === 0,
-    ),
+    ...[nextHour(s), s.weekly, s.monthly].filter((_, i) => s.left[i] === 0),
     0,
   );
 }
@@ -145,6 +145,14 @@ export class Ledger {
 }
 export function report(s: State, free: boolean) {
   const names = ["5 hours", "Weekly", "Monthly"];
+  const capacity = plans[s.plan][0];
+  const refill = capacity / 5;
+  const gain = Math.min(refill, capacity - s.left[0]);
+  const next = nextHour(s);
+  const time = local(next).toISOString().slice(11, 16);
+  const hint = gain
+    ? ` · 北京时间 ${time} 预计补充 ${gain} 次，至 ${s.left[0] + gain} 次`
+    : ` · 已满，北京时间 ${time} 可补充上限 ${refill} 次`;
   return {
     plan: "Tencent Coding Plan · " + s.plan,
     windows: plans[s.plan].map((limit, i) => {
@@ -159,9 +167,12 @@ export function report(s: State, free: boolean) {
         ...(i === 0
           ? {
               span: 18000,
-              ...(s.left[0] === 0
-                ? { resetsAt: new Date((s.tick + 1) * hour).toISOString() }
-                : {}),
+              // Only capacity displaced by the refill is worth spending before
+              // the boundary. Magpie subtracts outlasts from remaining units.
+              ...(!s.blocked && {
+                resetsAt: new Date(next).toISOString(),
+                outlasts: Math.min(s.left[0], capacity - refill),
+              }),
             }
           : i === 1
             ? { span: 604800, resetsAt: new Date(s.weekly).toISOString() }
@@ -173,7 +184,7 @@ export function report(s: State, free: boolean) {
             " / " +
             limit +
             " 次" +
-            (i === 0 ? " · 整点补充 " + limit / 5 + " 次" : ""),
+            (i === 0 ? hint : ""),
       };
     }),
   };

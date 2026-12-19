@@ -1,6 +1,6 @@
 {
   "name": "magpie-tencent-coding-plan",
-  "version": "1.0.0-rc.1",
+  "version": "1.0.0-rc.2",
   "type": "module",
   "description": "腾讯 Coding Plan 本地额度估算与 Magpie 路由",
   "main": "./src/index.ts",

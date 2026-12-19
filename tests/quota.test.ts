@@ -106,7 +106,9 @@ test("hourly exhaustion advertises recovery, then only a partial refill", () => 
   now += hour;
   const recovered = l.read();
   expect(recovered.left).toEqual([240, 77, 88]);
-  expect(report(recovered, false).windows[0].resetsAt).toBeUndefined();
+  expect(report(recovered, false).windows[0].resetsAt).toBe(
+    new Date(at + 2 * hour).toISOString(),
+  );
   expect(report(recovered, false).windows[0].used).toBe(80);
 });
 test("a late rejection cannot undo an explicit quota denial", () => {
@@ -118,4 +120,39 @@ test("a late rejection cannot undo an explicit quota denial", () => {
   l.reject(a.state, 1);
   l.reject(b.state);
   expect(l.read().left).toEqual([1200, 0, 18000]);
+});
+test("report partial refill, carryover and capacity without altering usage", () => {
+  let now = at + hour / 2;
+  const l = new Ledger(":memory:", () => now);
+  l.read({ ...c, left: [850, 8650, 17650] });
+  const read = () => report(l.read(), true).windows;
+  const [short, weekly, monthly] = read();
+  expect(short).toMatchObject({
+    span: 18000,
+    limit: 1200,
+    amount: 350,
+    free: true,
+    outlasts: 850,
+    resetsAt: new Date(at + hour).toISOString(),
+  });
+  expect(short.display).toContain("01:00 预计补充 240 次，至 1090 次");
+  now += hour;
+  expect(read()[0]).toMatchObject({ amount: 110, outlasts: 960 });
+  expect(read()[0].display).toContain("02:00 预计补充 110 次，至 1200 次");
+  now += hour;
+  expect(read()[0]).toMatchObject({ amount: 0, outlasts: 960 });
+  expect(read()[0].display).toContain("已满");
+  expect(read().slice(1)).toEqual([weekly, monthly]);
+});
+test("Pro refill crosses Beijing midnight and cannot clear a manual block", () => {
+  const now = at + 23.5 * hour;
+  const l = new Ledger(":memory:", () => now);
+  const s = l.read({ ...c, at: now, plan: "Pro", left: [5000, 1000, 2000] });
+  const short = report(s, false).windows[0];
+  expect(short).toMatchObject({ amount: 1000, outlasts: 4800, free: false });
+  expect(short.display).toContain("00:00 预计补充 1000 次，至 6000 次");
+  const ticket = l.reserve();
+  if (!ticket.ok) throw Error("reservation");
+  l.reject(ticket.state, -1);
+  expect(report(l.read(), false).windows[0].resetsAt).toBeUndefined();
 });

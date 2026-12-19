@@ -64,7 +64,10 @@ test.skipIf(!host)(
       });
       const who = { provider, account: login.account };
       expect(JSON.stringify(await rpc("providers", {}))).toContain(model);
-      expect((await rpc("usage", who)).windows[0].amount).toBe(1199);
+      const short = (await rpc("usage", who)).windows[0];
+      expect(short.amount).toBe(1199);
+      expect(short.outlasts).toBe(1);
+      expect(Date.parse(short.resetsAt) % 3600000).toBe(0);
       expect((await rpc("action", { ...who, id: "check" })).message).toContain(
         "重算",
       );
