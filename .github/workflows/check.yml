@@ -1,0 +1,23 @@
+name: Plugin checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      - run: bun install --frozen-lockfile
+      - run: bun run check && bun run build
+      - uses: actions/checkout@v4
+        with:
+          repository: yetone/magpie
+          ref: b16d0003f12fa524b1cbb0bb42a73ae9275100e4
+          path: upstream
+          sparse-checkout: internal/plugin
+          persist-credentials: false
+      - run: MAGPIE_HOST="$PWD/upstream/internal/plugin/host.js" bun test tests
+      - run: bun pm pack --dry-run

@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>腾讯套餐校准</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="_magpie/bridge.js"></script>
+  <script src="app.js" defer></script>
+  <main>
+    <header>
+      <small>TENCENT · CODING PLAN</small>
+      <h1>套餐与路由</h1>
+      <p>实时估算见 Magpie 用量卡片。一个插件对应一份个人订阅。</p>
+    </header>
+    <section>
+      <h2>连接设置</h2>
+      <label
+        >上游协议<select id="protocol">
+          <option value="openai">OpenAI · Chat Completions</option>
+          <option value="anthropic">Anthropic · Messages</option>
+        </select></label
+      >
+      <label
+        >模型 ID（多个用英文逗号分隔）<input
+          id="models"
+          placeholder="请从腾讯控制台复制模型 ID"
+          autocomplete="off"
+      /></label>
+      <label class="row"
+        ><input id="free" type="checkbox" />将套餐余量视作免费额度</label
+      >
+      <p>仅影响免费额度优先路由。API Key 请在供应商登录页填写。</p>
+      <button id="settings" disabled>保存连接与路由</button>
+    </section>
+    <section>
+      <h2>手动校准</h2>
+      <p id="last">正在载入上次校准记录…</p>
+      <label
+        >套餐<select id="plan">
+          <option>Lite</option>
+          <option>Pro</option>
+        </select></label
+      >
+      <div class="grid">
+        <label
+          >五小时剩余<input
+            id="short"
+            type="number"
+            min="0"
+            required /><small></small
+        ></label>
+        <label
+          >本周剩余<input
+            id="week"
+            type="number"
+            min="0"
+            required /><small></small
+        ></label>
+        <label
+          >订阅月剩余<input
+            id="month"
+            type="number"
+            min="0"
+            required /><small></small
+        ></label>
+      </div>
+      <button id="full" class="quiet">填入满额</button>
+      <div class="dates">
+        <label
+          >下次周重置（北京时间）<input
+            id="weekly"
+            type="datetime-local"
+            required
+        /></label>
+        <label
+          >下次月重置（北京时间）<input
+            id="monthly"
+            type="datetime-local"
+            required
+        /></label>
+      </div>
+      <label class="row"
+        ><input
+          type="checkbox"
+          id="confirm"
+        />确认按腾讯控制台的当前余量覆盖本地估算</label
+      >
+      <button id="save" disabled>校准并保存全部设置</button>
+    </section>
+    <output role="status" id="status"></output>
+  </main>
+</html>

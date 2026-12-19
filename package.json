@@ -1,0 +1,32 @@
+{
+  "name": "magpie-tencent-coding-plan",
+  "version": "1.0.0-rc.1",
+  "type": "module",
+  "description": "腾讯 Coding Plan 本地额度估算与 Magpie 路由",
+  "main": "./src/index.ts",
+  "files": [
+    "src",
+    "page",
+    "docs/calibration.png",
+    "README.md"
+  ],
+  "magpie": {
+    "name": "腾讯 Coding Plan",
+    "page": {
+      "title": "Tencent Coding Plan",
+      "titles": {
+        "zh": "腾讯套餐校准"
+      },
+      "file": "page/index.html"
+    }
+  },
+  "scripts": {
+    "test": "bun test",
+    "check": "tsc --noEmit",
+    "build": "bun build src/index.ts --target=bun --outdir=dist"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "typescript": "latest"
+  }
+}

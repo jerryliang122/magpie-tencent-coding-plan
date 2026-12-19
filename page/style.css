@@ -1,0 +1,92 @@
+:root {
+  color-scheme: light dark;
+  --accent: light-dark(#16625d, #74dccc);
+  --line: color-mix(in srgb, CanvasText 16%, transparent);
+  font:
+    15px/1.55 system-ui,
+    sans-serif;
+}
+main {
+  max-width: 720px;
+  margin: auto;
+  padding: clamp(8px, 3vw, 36px);
+}
+small,
+p {
+  color: color-mix(in srgb, CanvasText 70%, transparent);
+  font-size: 13px;
+}
+header small {
+  color: var(--accent);
+  letter-spacing: 0.14em;
+  font-weight: 700;
+}
+h1,
+h2,
+p {
+  margin: 0 0 12px;
+}
+h2 {
+  font-size: 18px;
+}
+section {
+  border: 1px solid var(--line);
+  padding: 20px;
+  border-radius: 16px;
+  margin: 18px 0;
+}
+label {
+  display: grid;
+  gap: 6px;
+  margin: 10px 0;
+  font-weight: 500;
+  min-width: 0;
+}
+input,
+select,
+button {
+  font: inherit;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 9px;
+  min-width: 0;
+}
+button {
+  cursor: pointer;
+  color: Canvas;
+  background: var(--accent);
+  padding: 9px 16px;
+  font-weight: 600;
+}
+button:disabled {
+  opacity: 0.55;
+}
+.quiet {
+  background: none;
+  color: var(--accent);
+  font-size: 13px;
+}
+.grid,
+.dates {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 155px), 1fr));
+  gap: 12px;
+}
+.dates {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr));
+}
+.row {
+  display: flex;
+  align-items: center;
+  accent-color: var(--accent);
+}
+output:not(:empty) {
+  position: sticky;
+  bottom: 8px;
+  display: block;
+  background: Canvas;
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: 9px;
+  padding: 12px;
+}
