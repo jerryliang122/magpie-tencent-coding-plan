@@ -149,6 +149,9 @@ export function report(s: State, free: boolean) {
   const refill = capacity / 5;
   const gain = Math.min(refill, capacity - s.left[0]);
   const next = nextHour(s);
+  // Magpie clears cached usage at resetsAt. A partial refill is not a reset.
+  const hoursToFull = Math.max(1, Math.ceil((capacity - s.left[0]) / refill));
+  const fullAt = next + (hoursToFull - 1) * hour;
   const time = local(next).toISOString().slice(11, 16);
   const hint = gain
     ? ` · 北京时间 ${time} 预计补充 ${gain} 次，至 ${s.left[0] + gain} 次`
@@ -170,7 +173,7 @@ export function report(s: State, free: boolean) {
               // Only capacity displaced by the refill is worth spending before
               // the boundary. Magpie subtracts outlasts from remaining units.
               ...(!s.blocked && {
-                resetsAt: new Date(next).toISOString(),
+                resetsAt: new Date(fullAt).toISOString(),
                 outlasts: Math.min(s.left[0], capacity - refill),
               }),
             }

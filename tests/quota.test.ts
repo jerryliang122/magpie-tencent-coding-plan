@@ -96,18 +96,19 @@ test("calibration overrides outstanding requests, stale instructions and invalid
   if (r.ok) l.reject(r.state);
   expect(l.read(c).left).toEqual([10, 20, 30]);
 });
-test("hourly exhaustion advertises recovery, then only a partial refill", () => {
+test("exhaustion retries at the next hour but cached usage resets only at full capacity", () => {
   let now = at;
   const l = new Ledger(":memory:", () => now);
   const empty = l.read({ ...c, left: [0, 77, 88] });
+  expect(recovery(empty)).toBe(at + hour);
   expect(report(empty, false).windows[0].resetsAt).toBe(
-    new Date(at + hour).toISOString(),
+    new Date(at + 5 * hour).toISOString(),
   );
   now += hour;
   const recovered = l.read();
   expect(recovered.left).toEqual([240, 77, 88]);
   expect(report(recovered, false).windows[0].resetsAt).toBe(
-    new Date(at + 2 * hour).toISOString(),
+    new Date(at + 5 * hour).toISOString(),
   );
   expect(report(recovered, false).windows[0].used).toBe(80);
 });
@@ -133,7 +134,7 @@ test("report partial refill, carryover and capacity without altering usage", () 
     amount: 350,
     free: true,
     outlasts: 850,
-    resetsAt: new Date(at + hour).toISOString(),
+    resetsAt: new Date(at + 2 * hour).toISOString(),
   });
   expect(short.display).toContain("01:00 预计补充 240 次，至 1090 次");
   now += hour;
@@ -155,4 +156,20 @@ test("Pro refill crosses Beijing midnight and cannot clear a manual block", () =
   if (!ticket.ok) throw Error("reservation");
   l.reject(ticket.state, -1);
   expect(report(l.read(), false).windows[0].resetsAt).toBeUndefined();
+});
+
+test("11:00 restores 240 of 300 Lite calls without resetting Magpie usage", () => {
+  let now = at + 10.5 * hour;
+  const l = new Ledger(":memory:", () => now);
+  l.read(c);
+  for (let i = 0; i < 300; i++) l.reserve();
+  const short = () => report(l.read(), false).windows[0];
+  const resetsAt = new Date(at + 12 * hour).toISOString();
+  expect(short()).toMatchObject({ amount: 300, used: 25, resetsAt });
+  expect(short().display).toContain("11:00 预计补充 240 次，至 1140 次");
+  now = at + 11 * hour;
+  expect(short()).toMatchObject({ amount: 60, used: 5, resetsAt });
+  expect(l.read().left).toEqual([1140, 8700, 17700]);
+  now += hour;
+  expect(short().amount).toBe(0);
 });
